@@ -1,6 +1,6 @@
 # Change Log
 
-## [Unreleased]
+## [5.1.2] (2026-12-24)
 
 ### Fixed
 - After updating an `#[Encrypted]` field, every later flush of the same managed entity encrypted and wrote the row
