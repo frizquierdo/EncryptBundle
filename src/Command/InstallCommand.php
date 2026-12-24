@@ -93,8 +93,10 @@ class InstallCommand extends Command
                 continue;
             }
 
-            EnvFile::set($this->projectDir . '/' . $envName, $var, GenKeyCommand::generateKey());
-            $io->writeln(sprintf(' <info>added</info>   %s to %s', $var, $envName));
+            // .env.local wins over .env: a placeholder there must be replaced in place.
+            $target = EnvFile::has($this->projectDir . '/.env.local', $var) ? '.env.local' : $envName;
+            EnvFile::set($this->projectDir . '/' . $target, $var, GenKeyCommand::generateKey());
+            $io->writeln(sprintf(' <info>added</info>   %s to %s', $var, $target));
         }
 
         if ($blindIndexKey) {
@@ -142,7 +144,9 @@ class InstallCommand extends Command
     private function definedIn(string $var): ?string
     {
         foreach (['.env', '.env.local'] as $file) {
-            if (EnvFile::has($this->projectDir . '/' . $file, $var)) {
+            $path = $this->projectDir . '/' . $file;
+
+            if (EnvFile::has($path, $var) && !EnvFile::hasPlaceholder($path, $var)) {
                 return $file;
             }
         }

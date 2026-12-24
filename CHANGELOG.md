@@ -8,6 +8,8 @@
   `config/bundles.php`. It is now `false`.
 - The bundle could not be installed with Symfony 8: `doctrine/doctrine-bundle` `^3.0` is now allowed (2.x does not
   support Symfony 8).
+- `encrypt:install` took the `change_me!` placeholder written by the Flex recipe for a key and did not generate one.
+  It is now replaced; existing keys are still never overwritten.
 
 ## [5.1.0] (2026-11-14)
 

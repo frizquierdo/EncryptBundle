@@ -133,7 +133,7 @@ class OpenSslEncryptorTest extends \PHPUnit\Framework\TestCase
         $ciphertext = $encryptor->encrypt($plaintext);
 
         // Tamper with the base64 string (change one character before <ENC>)
-        $tampered = substr_replace($ciphertext, 'A', 5, 1);
+        $tampered = substr_replace($ciphertext, 'A' === $ciphertext[5] ? 'B' : 'A', 5, 1);
 
         $this->expectException(EncryptException::class);
         $this->expectExceptionMessage('Decryption failed');

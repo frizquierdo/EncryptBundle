@@ -86,6 +86,42 @@ class InstallCommandTest extends TestCase
         $this->assertFileDoesNotExist($this->dir . '/.env', 'Already defined in .env.local.');
     }
 
+    /** Regression (v5.1.0): the Flex recipe writes the placeholder, which was taken for a key. */
+    public function testReplacesRecipePlaceholder(): void
+    {
+        file_put_contents($this->dir . '/.env', "A=1\nPSOLUTIONS_ENCRYPT_KEY=\"change_me!\"\nB=2\n");
+        $this->install();
+
+        $env = $this->env();
+        $this->assertMatchesRegularExpression('/^A=1\nPSOLUTIONS_ENCRYPT_KEY=\S{43}=\nB=2\n$/', $env);
+
+        $this->install();
+        $this->assertSame($env, $this->env());
+    }
+
+    public function testPlaceholderInEnvAndLocalOption(): void
+    {
+        file_put_contents($this->dir . '/.env', "PSOLUTIONS_ENCRYPT_KEY=change_me!\n");
+        $this->install(['--local' => true]);
+        $local = $this->env('.env.local');
+
+        $this->assertMatchesRegularExpression('/^PSOLUTIONS_ENCRYPT_KEY=\S{43}=$/m', $local);
+
+        $this->install();
+        $this->assertSame("PSOLUTIONS_ENCRYPT_KEY=change_me!\n", $this->env());
+        $this->assertSame($local, $this->env('.env.local'));
+    }
+
+    /** .env.local wins over .env: a key written to .env would have no effect. */
+    public function testReplacesPlaceholderInEnvLocal(): void
+    {
+        file_put_contents($this->dir . '/.env.local', "PSOLUTIONS_ENCRYPT_KEY='change_me!'\n");
+        $this->install();
+
+        $this->assertMatchesRegularExpression('/^PSOLUTIONS_ENCRYPT_KEY=\S{43}=$/m', $this->env('.env.local'));
+        $this->assertFileDoesNotExist($this->dir . '/.env');
+    }
+
     public function testBlindIndexKey(): void
     {
         $this->install();

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace PSolutions\EncryptBundle\Util;
 
+use PSolutions\EncryptBundle\BlindIndex\BlindIndexer;
+
 /**
  * Minimal, line-based editor for dotenv files. Variables are written inside the bundle block:
  *
@@ -22,6 +24,17 @@ final class EnvFile
     public static function has(string $file, string $name): bool
     {
         return is_file($file) && 1 === preg_match(self::pattern($name), (string) file_get_contents($file));
+    }
+
+    /**
+     * Whether the variable still has the placeholder value written by the Flex recipe.
+     */
+    public static function hasPlaceholder(string $file, string $name): bool
+    {
+        return is_file($file) && 1 === preg_match(
+            '/^[ \t]*(?:export[ \t]+)?' . preg_quote($name, '/') . '[ \t]*=[ \t]*["\']?' . preg_quote(BlindIndexer::PLACEHOLDER_KEY, '/') . '/m',
+            (string) file_get_contents($file)
+        );
     }
 
     /**
