@@ -6,6 +6,8 @@
 - Flex recipe endpoint: `recipe/index.json` declared `is_contrib: true`, so with `allow-contrib: false` (the
   `symfony/skeleton` default) `composer require --no-interaction` ignored the recipe and left the bundle out of
   `config/bundles.php`. It is now `false`.
+- The bundle could not be installed with Symfony 8: `doctrine/doctrine-bundle` `^3.0` is now allowed (2.x does not
+  support Symfony 8).
 
 ## [5.1.0] (2026-11-14)
 

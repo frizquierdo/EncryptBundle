@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace PSolutions\EncryptBundle\Tests\Integration;
 
-use Doctrine\DBAL\DriverManager;
-use Doctrine\ORM\EntityManager;
-use Doctrine\ORM\ORMSetup;
 use PSolutions\EncryptBundle\BlindIndex\BlindIndexer;
 use PSolutions\EncryptBundle\Exception\EncryptException;
 use PSolutions\EncryptBundle\Tests\Fixtures\Entity\User;
@@ -100,14 +97,10 @@ class ListenerBlindIndexTest extends OrmTestCase
 
     public function testEncryptedBlindIndexThrows(): void
     {
-        $config = ORMSetup::createAttributeMetadataConfig([__DIR__ . '/../Fixtures/Invalid'], true);
-        $config->setProxyDir(sys_get_temp_dir());
-        $config->setProxyNamespace('PSolutionsEncryptInvalidProxies');
-        $em = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config), $config);
         $indexer = new BlindIndexer(null, null, self::KEY);
 
         $this->expectException(EncryptException::class);
         $this->expectExceptionMessageMatches('/cannot be #\[Encrypted\]/');
-        $indexer->getBlindIndexes($em->getClassMetadata(InvalidEncryptedIndex::class));
+        $indexer->getBlindIndexes($this->em->getClassMetadata(InvalidEncryptedIndex::class));
     }
 }
