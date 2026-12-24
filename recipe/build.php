@@ -41,7 +41,8 @@ file_put_contents(
 file_put_contents($dir . '/index.json', json_encode([
     'recipes' => [PACKAGE => [VERSION]],
     'branch' => BRANCH,
-    'is_contrib' => true,
+    // With true, Flex ignores the recipe without interaction (allow-contrib is false in symfony/skeleton).
+    'is_contrib' => false,
     '_links' => [
         'repository' => REPOSITORY,
         'origin_template' => '{package}:{version}@' . REPOSITORY . ':' . BRANCH,

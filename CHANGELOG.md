@@ -1,5 +1,12 @@
 # Change Log
 
+## [Unreleased]
+
+### Fixed
+- Flex recipe endpoint: `recipe/index.json` declared `is_contrib: true`, so with `allow-contrib: false` (the
+  `symfony/skeleton` default) `composer require --no-interaction` ignored the recipe and left the bundle out of
+  `config/bundles.php`. It is now `false`.
+
 ## [5.1.0] (2026-11-14)
 
 Backwards compatible: no change to the encrypted format or the existing API.
