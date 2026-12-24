@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PSolutions\EncryptBundle\Tests\Integration;
 
+use Doctrine\ORM\Events;
 use PSolutions\EncryptBundle\BlindIndex\BlindIndexer;
 use PSolutions\EncryptBundle\Exception\EncryptException;
 use PSolutions\EncryptBundle\Tests\Fixtures\Entity\User;
@@ -93,6 +94,36 @@ class ListenerBlindIndexTest extends OrmTestCase
 
         $this->assertSame('john@example.com', $row['email']);
         $this->assertSame($this->indexer->compute('john@example.com'), $row['email_hash']);
+    }
+
+    /** Regression (v5.1.1): each flush after an update encrypted and wrote the row again. */
+    public function testFlushWithoutChangesAfterUpdateWritesNothing(): void
+    {
+        $user = $this->reload($this->insertUser('a@x.com', 'Ana'));
+        $updates = new class {
+            public int $count = 0;
+
+            public function postUpdate(): void
+            {
+                ++$this->count;
+            }
+        };
+        $this->em->getEventManager()->addEventListener([Events::postUpdate], $updates);
+
+        $user->email = 'b@x.com';
+        $user->name = 'Eva';
+        $this->em->flush();
+        $this->em->flush();
+        $this->assertSame(1, $updates->count);
+        $this->assertSame('b@x.com', $user->email);
+
+        $user->name = 'Ana';
+        $this->em->flush();
+        $this->assertSame(2, $updates->count);
+        $this->assertStringEndsWith('<ENC>', $this->row($user->id)['name']);
+
+        $user = $this->reload($user);
+        $this->assertSame(['b@x.com', 'Ana'], [$user->email, $user->name]);
     }
 
     public function testEncryptedBlindIndexThrows(): void

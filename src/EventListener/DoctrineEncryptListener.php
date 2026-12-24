@@ -278,6 +278,8 @@ class DoctrineEncryptListener implements DoctrineEncryptListenerInterface {
 			foreach ($this->rawValues[$oid] as $prop => $rawValue) {
 				$refProperty = $reflectionClass->getProperty($prop);
 				$refProperty->setValue($entity, $rawValue);
+				// Otherwise the next flush compares it with the encrypted value and writes the row again.
+				$em->getUnitOfWork()->setOriginalEntityProperty($oid, $prop, $rawValue);
 			}
 
 			unset($this->rawValues[$oid]);
