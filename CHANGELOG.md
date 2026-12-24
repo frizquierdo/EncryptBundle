@@ -1,6 +1,6 @@
 # Change Log
 
-## [Unreleased]
+## [5.1.1] (2026-12-24)
 
 ### Fixed
 - Flex recipe endpoint: `recipe/index.json` declared `is_contrib: true`, so with `allow-contrib: false` (the
